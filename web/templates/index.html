@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL to NoSQL Transpiler</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-database"></i>
+                <span class="brand-text">SQL to NoSQL Transpiler</span>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-btn" onclick="showHelp()">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Help</span>
+                </button>
+                <button class="nav-btn" onclick="showAbout()">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-grid">
+                <!-- Left Panel - Input -->
+                <section class="input-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-code"></i>
+                            SQL Input
+                        </h2>
+                        <div class="target-selector">
+                            <label for="target-db" class="selector-label">
+                                <i class="fas fa-bullseye"></i>
+                                Target Platform:
+                            </label>
+                            <div class="custom-select">
+                                <select id="target-db" class="target-select">
+                                    <option value="mongodb" selected>
+                                        <i class="fas fa-database"></i>
+                                        MongoDB
+                                    </option>
+                                    <option value="cassandra">
+                                        <i class="fas fa-database"></i>
+                                        Cassandra
+                                    </option>
+                                    <option value="postgresql">
+                                        <i class="fas fa-database"></i>
+                                        PostgreSQL
+                                    </option>
+                                    <option value="mysql">
+                                        <i class="fas fa-database"></i>
+                                        MySQL
+                                    </option>
+                                    <option value="elasticsearch">
+                                        <i class="fas fa-database"></i>
+                                        Elasticsearch
+                                    </option>
+                                </select>
+                                <i class="fas fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-container">
+                        <div class="input-wrapper">
+                            <label for="sql-input" class="input-label">Enter your SQL query:</label>
+                            <textarea 
+                                id="sql-input" 
+                                class="sql-textarea" 
+                                placeholder="SELECT name, age FROM users WHERE age > 25 LIMIT 10"
+                                spellcheck="false"
+                            ></textarea>
+                            
+                            <div class="input-actions">
+                                <button id="clear-btn" class="btn btn-secondary">
+                                    <i class="fas fa-eraser"></i>
+                                    Clear
+                                </button>
+                                <button id="example-btn" class="btn btn-tertiary">
+                                    <i class="fas fa-lightbulb"></i>
+                                    Examples
+                                </button>
+                                <button id="format-btn" class="btn btn-tertiary">
+                                    <i class="fas fa-magic"></i>
+                                    Format
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="convert-btn" class="btn btn-primary btn-large">
+                        <i class="fas fa-exchange-alt"></i>
+                        Convert to <span id="target-name">MongoDB</span>
+                    </button>
+                    
+                    <!-- Quick Examples -->
+                    <div class="examples-section">
+                        <h3>
+                            <i class="fas fa-book"></i>
+                            Quick Examples
+                        </h3>
+                        <div class="examples-grid">
+                            <button class="example-card" onclick="setExample('SELECT name, email FROM users WHERE age > 25')">
+                                <div class="example-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="example-text">
+                                    <strong>Users by Age</strong>
+                                    <span>Get users older than 25</span>
+                                </div>
+                            </button>
+                            <button class="example-card" onclick="setExample('SELECT * FROM products ORDER BY price DESC LIMIT 5')">
+                                <div class="example-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="example-text">
+                                    <strong>Top Products</strong>
+                                    <span>Most expensive products</span>
+                                </div>
+                            </button>
+                            <button class="example-card" onclick="setExample('SELECT title, author FROM books WHERE rating >= 4.5')">
+                                <div class="example-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="example-text">
+                                    <strong>Highly Rated Books</strong>
+                                    <span>Books with rating 4.5+</span>
+                                </div>
+                            </button>
+                            <button class="example-card" onclick="setExample('SELECT COUNT(*) FROM orders WHERE status = &quot;completed&quot;')">
+                                <div class="example-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="example-text">
+                                    <strong>Order Count</strong>
+                                    <span>Count completed orders</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Panel - Results -->
+                <section class="results-panel" id="results" style="display: none;">
+                    <div class="panel-header">
+                        <h2>
+                            <i class="fas fa-cogs"></i>
+                            Conversion Results
+                        </h2>
+                        <div class="result-actions">
+                            <button class="btn btn-small" onclick="downloadAll()">
+                                <i class="fas fa-download"></i>
+                                Download All
+                            </button>
+                            <button class="btn btn-small" onclick="clearResults()">
+                                <i class="fas fa-trash"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-tabs">
+                        <button class="tab-btn active" data-tab="ast">
+                            <i class="fas fa-sitemap"></i>
+                            AST
+                        </button>
+                        <button class="tab-btn" data-tab="uast">
+                            <i class="fas fa-project-diagram"></i>
+                            UAST
+                        </button>
+                        <button class="tab-btn" data-tab="target">
+                            <i class="fas fa-database"></i>
+                            <span id="target-tab-name">MongoDB</span> Query
+                        </button>
+                    </div>
+
+                    <div class="tab-content">
+                        <!-- AST Tab -->
+                        <div id="ast-tab" class="tab-pane active">
+                            <div class="result-header">
+                                <h3>
+                                    <i class="fas fa-sitemap"></i>
+                                    Abstract Syntax Tree
+                                </h3>
+                                <button class="copy-btn" data-target="ast-output">
+                                    <i class="fas fa-copy"></i>
+                                    Copy
+                                </button>
+                            </div>
+                            <pre id="ast-output" class="code-output"></pre>
+                        </div>
+
+                        <!-- UAST Tab -->
+                        <div id="uast-tab" class="tab-pane">
+                            <div class="result-header">
+                                <h3>
+                                    <i class="fas fa-project-diagram"></i>
+                                    Unified AST
+                                </h3>
+                                <button class="copy-btn" data-target="uast-output">
+                                    <i class="fas fa-copy"></i>
+                                    Copy
+                                </button>
+                            </div>
+                            <pre id="uast-output" class="code-output"></pre>
+                        </div>
+
+                        <!-- Target Query Tab -->
+                        <div id="target-tab" class="tab-pane">
+                            <div class="result-header">
+                                <h3>
+                                    <i class="fas fa-database"></i>
+                                    <span id="target-query-title">MongoDB</span> Query
+                                </h3>
+                                <button class="copy-btn" data-target="target-output">
+                                    <i class="fas fa-copy"></i>
+                                    Copy
+                                </button>
+                            </div>
+                            <pre id="target-output" class="code-output target-output"></pre>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p>Processing your SQL query...</p>
+        </div>
+
+        <!-- Error Section -->
+        <div id="error" class="error-section" style="display: none;">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="error-content">
+                <h3>Conversion Error</h3>
+                <p id="error-message"></p>
+                <button class="btn btn-secondary" onclick="dismissError()">
+                    <i class="fas fa-times"></i>
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-question-circle"></i>
+                    Help & Documentation
+                </h2>
+                <button class="modal-close" onclick="closeHelp()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3>🚀 Quick Start</h3>
+                    <ol>
+                        <li><strong>Enter SQL Query:</strong> Type or paste your SQL query in the input area</li>
+                        <li><strong>Choose Target:</strong> Select the database platform you want to convert to</li>
+                        <li><strong>Click Convert:</strong> Press the convert button or use Ctrl+Enter</li>
+                        <li><strong>View Results:</strong> Switch between tabs to see AST, UAST, and target query</li>
+                    </ol>
+                </div>
+                
+                <div class="help-section">
+                    <h3>📝 Supported SQL Syntax</h3>
+                    <div class="syntax-grid">
+                        <div class="syntax-item">
+                            <h4>SELECT Statements</h4>
+                            <code>SELECT column1, column2 FROM table</code>
+                        </div>
+                        <div class="syntax-item">
+                            <h4>WHERE Clauses</h4>
+                            <code>WHERE column > value AND column2 = 'text'</code>
+                        </div>
+                        <div class="syntax-item">
+                            <h4>LIMIT Clauses</h4>
+                            <code>LIMIT number</code>
+                        </div>
+                        <div class="syntax-item">
+                            <h4>ORDER BY Clauses</h4>
+                            <code>ORDER BY column ASC|DESC</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3>⌨️ Keyboard Shortcuts</h3>
+                    <div class="shortcuts-grid">
+                        <div class="shortcut-item">
+                            <kbd>Ctrl + Enter</kbd>
+                            <span>Convert query</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>Ctrl + L</kbd>
+                            <span>Clear input</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>Esc</kbd>
+                            <span>Close modal</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>Tab</kbd>
+                            <span>Switch result tabs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-info-circle"></i>
+                    About SQL to NoSQL Transpiler
+                </h2>
+                <button class="modal-close" onclick="closeAbout()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="about-section">
+                    <h3>🎯 What This Tool Does</h3>
+                    <p>
+                        This is a powerful transpiler that converts SQL queries into various NoSQL query formats. 
+                        It parses your SQL, builds an Abstract Syntax Tree (AST), converts it to a Unified AST (UAST), 
+                        and generates the corresponding query for your target database platform.
+                    </p>
+                </div>
+                
+                <div class="about-section">
+                    <h3>🔄 Conversion Pipeline</h3>
+                    <div class="pipeline">
+                        <div class="pipeline-step">
+                            <span class="step-number">1</span>
+                            <span class="step-text">SQL Query</span>
+                        </div>
+                        <i class="fas fa-arrow-right"></i>
+                        <div class="pipeline-step">
+                            <span class="step-number">2</span>
+                            <span class="step-text">AST</span>
+                        </div>
+                        <i class="fas fa-arrow-right"></i>
+                        <div class="pipeline-step">
+                            <span class="step-number">3</span>
+                            <span class="step-text">UAST</span>
+                        </div>
+                        <i class="fas fa-arrow-right"></i>
+                        <div class="pipeline-step">
+                            <span class="step-number">4</span>
+                            <span class="step-text">Target Query</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-section">
+                    <h3>🛠️ Supported Platforms</h3>
+                    <div class="platform-grid">
+                        <div class="platform-item">
+                            <i class="fab fa-python"></i>
+                            <div>
+                                <strong>MongoDB</strong>
+                                <span>Full support with aggregation pipelines</span>
+                            </div>
+                        </div>
+                        <div class="platform-item">
+                            <i class="fas fa-database"></i>
+                            <div>
+                                <strong>Cassandra</strong>
+                                <span>Coming soon</span>
+                            </div>
+                        </div>
+                        <div class="platform-item">
+                            <i class="fas fa-database"></i>
+                            <div>
+                                <strong>PostgreSQL</strong>
+                                <span>Coming soon</span>
+                            </div>
+                        </div>
+                        <div class="platform-item">
+                            <i class="fas fa-database"></i>
+                            <div>
+                                <strong>MySQL</strong>
+                                <span>Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-section">
+                    <h3>🌟 Version & Features</h3>
+                    <div class="version-info">
+                        <div class="version-item">
+                            <i class="fas fa-code-branch"></i>
+                            <span>Version: 2.0</span>
+                        </div>
+                        <div class="version-item">
+                            <i class="fas fa-star"></i>
+                            <span>Real-time conversion</span>
+                        </div>
+                        <div class="version-item">
+                            <i class="fas fa-palette"></i>
+                            <span>Modern UI</span>
+                        </div>
+                        <div class="version-item">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Mobile responsive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>
